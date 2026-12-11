@@ -27,7 +27,12 @@ const TOOL_COMPACT = `mcp__${PLUGIN}__compact_context`
 // 不代替模型判断；模型确有必要可以带 force: true 越过。
 const REFUSE_BELOW_PERCENT = 50
 
-type PendingCompact = { instructions?: string }
+type PendingCompact = { instructions?: string; resume?: boolean }
+
+// 自动续跑的防护：连续自动续跑超过这个次数就停下并提示用户。
+// 正常情况下压缩后上下文很小，要跑很久才会再次触发压缩，踩不到上限；
+// 这个上限只用于兜住"模型异常地反复压缩 + 续跑"导致的空转烧 token。
+const MAX_AUTO_RESUME = 3
 
 // 只依赖 $.session.usage 的结构，方便在多个 hook 里复用而不写 any
 type UsageDollar = {
@@ -60,6 +65,9 @@ export const register: Register = on => {
   // 模块级变量只用于“本轮内”传递：模型调用工具置位，turn.complete 消费。
   // 插件热重载会重置它，跨轮也不依赖它，因此不必写进 $.state 契约。
   let pending: PendingCompact | null = null
+  // 连续自动续跑的次数。用户在会话里亲自说话（非插件提交）时归零，
+  // 所以它衡量的是"没有人插手的情况下模型自己续了多少次"。
+  let autoResumeCount = 0
 
   on('session.start', async ($, e, next) => {
     await $.tool.register({
@@ -95,6 +103,13 @@ export const register: Register = on => {
             type: 'boolean',
             description: `占用低于 ${REFUSE_BELOW_PERCENT}% 时仍要压缩，置 true。`,
           },
+          resume: {
+            type: 'boolean',
+            description:
+              '压缩完成后自动提交一句“继续”，让流程接下去跑，不需要用户再输入。' +
+              '任务还没做完（压完还要接着干）时默认开启；' +
+              '用户只是让你压缩、或任务已经结束时传 false。',
+          },
         },
       },
       isDeferred: false,
@@ -110,6 +125,11 @@ export const register: Register = on => {
   // 每轮把占用附在用户提示词之后：模型看得到，用户看不到。
   // 跳过斜杠命令与引擎生成的隐藏提示（isMeta），避免污染命令输出与后台轮次。
   on('prompt.submit', async ($, e, next) => {
+    // 用户亲自说话就把"连续自动续跑"计数归零：
+    // 插件自己 submit 的提示词带 origin.kind === 'plugin'，不算用户插手。
+    const origin = (e as { origin?: { kind?: string } }).origin
+    if (origin?.kind !== 'plugin') autoResumeCount = 0
+
     if (e.command || e.isMeta) return next(e)
 
     const { tokens, window, percent } = await readUsage($)
@@ -148,7 +168,10 @@ export const register: Register = on => {
 
     const instructions =
       typeof args.instructions === 'string' ? args.instructions : undefined
-    pending = { instructions }
+    // 默认开启自动续跑：压缩的目的通常是"腾出空间接着干"，
+    // 让用户再敲一句"继续"是多余的一步。显式传 false 才关。
+    const resume = args.resume !== false
+    pending = { instructions, resume }
 
     return {
       result:
@@ -166,6 +189,10 @@ export const register: Register = on => {
     const job = pending
     pending = null
 
+    // 续跑文本。压缩成功才填，填了就在压缩的 try/catch 之外提交——
+    // 提交失败属于"续跑失败"，不该显示成"压缩失败"，两件事要分开报。
+    let resumeText: string | undefined
+
     // 压缩要几十秒，状态栏给个进度，避免用户以为卡住
     $.ui.status(`${PLUGIN}: 压缩中…`)
     try {
@@ -180,6 +207,21 @@ export const register: Register = on => {
             ? `（${fmt(before)} → ${fmt(after)}）`
             : ''
         $.ui.toast(`${PLUGIN}: 已压缩上下文${change}`)
+
+        if (job.resume) {
+          if (autoResumeCount >= MAX_AUTO_RESUME) {
+            $.ui.toast(
+              `${PLUGIN}: 已连续自动续跑 ${MAX_AUTO_RESUME} 次，停止续跑，等你确认。`,
+            )
+            autoResumeCount = 0
+          } else {
+            autoResumeCount += 1
+            resumeText =
+              `（ctx-compact 自动续跑 · 第 ${autoResumeCount} 次）上下文已压缩${change}。` +
+              `请接着完成先前的任务：先按摘要核对任务目标、已定决策、关键文件路径与未完成项，再继续执行。` +
+              `如果任务其实已经完成，直接说明并停止，不要为了续跑而做多余的事。`
+          }
+        }
       }
     } catch (err) {
       // 压缩失败不吞掉：告诉用户原因，模型下一轮会重新看到占用再决定。
@@ -188,6 +230,27 @@ export const register: Register = on => {
       $.ui.toast(`${PLUGIN}: 压缩失败：${reason}`)
     } finally {
       $.ui.status(undefined)
+    }
+
+    // 自动续跑：提交一句提示词，引擎排队后在会话空闲时开新一轮。
+    //
+    // 两个刻意的选择：
+    //   1. 不 await。turn.complete 本身是收尾链路的一环，而 submit 默认要等
+    //      "会话空闲"——空闲要等本钩子返回，await 会把两边互相等死。
+    //      fire-and-forget 让钩子立刻收尾，提示词由宿主排队。
+    //   2. 失败单独 toast（附"请手动说继续"），不混进压缩失败。
+    if (resumeText) {
+      void $.prompt.submit({
+        // 以用户口吻呈现，模型读起来像"用户说继续"而不是插件噪声
+        asUser: true,
+        text: resumeText,
+      }).then(
+        () => $.ui.toast(`${PLUGIN}: 已提交自动续跑`),
+        err => {
+          const reason = err instanceof Error ? err.message : String(err)
+          $.ui.toast(`${PLUGIN}: 自动续跑提交失败：${reason}（说一句"继续"即可）`)
+        },
+      )
     }
 
     return done

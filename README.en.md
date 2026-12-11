@@ -8,7 +8,7 @@
 
 English · [简体中文](README.md)
 
-[![version](https://img.shields.io/badge/version-0.1.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -34,6 +34,7 @@ The result: as context fills up, the model doesn't know, and can't tell you "I s
 | **Model sees usage** | A `[ctx] …` line is appended after your prompt each turn — **invisible to you, visible to the model** |
 | **Model can query** | Registers a `context_usage` tool: used tokens, window size, percentage, remaining |
 | **Model can compact** | Registers a `compact_context` tool; the request is queued and executed by the host at the end of the turn |
+| **Auto-resume after compaction** | After a successful compaction it submits a "continue" prompt, so the work carries on without you typing anything |
 | **Same engine as `/compact`** | Calls `$.session.compact()` — the same summarisation logic as the built-in command |
 | **Cache friendly** | The injected line lands at the end of the prompt, so earlier prompt-cache prefixes stay intact |
 
@@ -100,6 +101,15 @@ Every new interactive session loads it, and **hot-reloads** on save. Separate mu
 │   $.session.compact({ instructions })       │
 │   → model writes summary → replaces history │
 └─────────────────────────────────────────────┘
+      │
+      ▼
+ compaction succeeded and resume is on
+      │
+      ▼
+┌─────────────────────────────────────────────┐
+│ $.prompt.submit({ text: "carry on…" })      │
+│   → a new turn starts when idle             │
+└─────────────────────────────────────────────┘
 ```
 
 ### Why not compact the moment it's called
@@ -128,6 +138,33 @@ Nothing to do after installing:
   Refusals and failures toast their reason too.
 
 To trigger it manually, just tell the model "call compact_context to compact".
+
+### Auto-resume after compaction
+
+Compaction usually means "free up room and keep going", so after a successful compaction the plugin **submits a prompt of its own** and the work continues — you don't have to type "continue":
+
+```text
+ctx-compact: context compacted (123.4k → 15.2k)
+ctx-compact: auto-resume submitted
+```
+
+The submitted text is shown in your voice (`asUser: true`) and looks like:
+
+> (ctx-compact auto-resume #1) Context compacted (123.4k → 15.2k). Please carry on with the previous task: first check the summary for the goal, decisions made, key file paths and remaining work, then continue. If the task is actually finished, just say so and stop — don't do extra work just to keep going.
+
+The `resume` parameter of `compact_context` controls it, and it is **on by default**:
+
+| Situation | Pass |
+|---|---|
+| Compacting mid-task, more work to do afterwards | nothing (defaults to `true`) |
+| You only asked for a one-off compaction and the task is done | `resume: false` |
+| Compaction failed or was skipped | no resume (only a successful compaction submits) |
+
+**Guards**:
+
+- After **3 consecutive** auto-resumes with no message from you, it stops and toasts instead of looping, so a model stuck in "compact → resume → compact" can't burn tokens indefinitely.
+- Any message from you resets that counter.
+- The submit is fire-and-forget: `turn.complete` does not await it, so there is no "hook waits for idle while idle waits for the hook" deadlock.
 
 ## What the model can see
 
@@ -160,6 +197,8 @@ Check in order:
 - Compaction necessarily loses detail: if `instructions` are vague, the summary may drop key decisions. Write important conclusions to disk first.
 - The injected line accumulates in history (~40 tokens/turn). Negligible in long sessions, but not free.
 - Hot-reloading the plugin resets the "queued" state (a module variable). The queue only spans one turn boundary, so this is very unlikely to matter.
+- **Hot reload during development can cut off the resume**: when you save plugin code, the reload lands on a **turn boundary**. That is exactly where the old module instance is sitting inside `await $.session.compact()` — the compaction itself still completes (the engine side has already started), but the `$.prompt.submit` after it never runs. Normal use (not editing the plugin while it runs) won't hit this.
+- Auto-resume only submits a prompt; it does not bypass turns. If the task really is finished, the model follows the instruction and stops rather than doing busywork.
 - The model's window size is detected by the engine; unknown models may get an assumed value. Treat the percentage as advisory and use `CLAUDE_CODE_MAX_CONTEXT_TOKENS` to correct it if needed.
 
 ## Compatibility

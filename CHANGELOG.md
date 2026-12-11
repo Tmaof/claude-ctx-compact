@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-11
+
+### Added
+
+- **压缩后自动续跑**：压缩成功后通过 `$.prompt.submit()` 自动提交一句「接着完成先前的任务」，会话空闲时自动开启新一轮，不需要用户再输入。
+- `compact_context` 新增 `resume` 参数，默认开启；传 `false` 可关闭（一次性压缩 / 任务已结束时）。
+- 连续自动续跑 3 次后自动停止并 toast 提示；用户亲自发言时计数归零。
+- 续跑提交成功 / 失败分别 toast，失败提示用户手动说「继续」。
+
+### Changed
+
+- 续跑提交移出压缩的 `try/catch`：提交失败不再被误报为「压缩失败」。
+- 续跑改为 fire-and-forget（不再 `await`），避免 `turn.complete` 等待「会话空闲」而互相阻塞。
+
+### Documentation
+
+- 中英文 README 增加「自动续跑」章节、`resume` 参数说明与 `MAX_AUTO_RESUME` 防护。
+- 补充已知限制：开发时热重载发生在轮次边界，会拆掉正在 `await` 压缩的旧模块实例，导致续跑提交丢失（压缩本身仍完成）。
+
 ## [0.1.0] - 2026-12-10
 
 首个可用版本。
@@ -23,5 +42,6 @@
 - headless 会话收不到每轮 `[ctx]` 注入（`prompt.submit` 的 context 块不进用户消息），但 `context_usage` 工具可用。
 - `$.session.compact` 尚未出现在公开的 mods 文档页，升级 Claude Code 后可能需要适配。
 
-[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Tmaof/claude-ctx-compact/releases/tag/v0.1.0

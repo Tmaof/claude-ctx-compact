@@ -1,6 +1,6 @@
 {
   "name": "ctx-compact",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "description": "Claude Code plugin: let the model see context usage and request compaction itself.",
