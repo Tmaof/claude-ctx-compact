@@ -44,7 +44,7 @@ Claude Code 默认把两件事留给了人：
 在 Claude Code 会话里执行：
 
 ```text
-/plugin install ctx-compact --marketplace maofu/ctx-compact
+/plugin install ctx-compact --marketplace Tmaof/claude-ctx-compact
 ```
 
 按提示选作用域（`user` 为所有项目生效）。装完即用，无需重启。
@@ -52,7 +52,7 @@ Claude Code 默认把两件事留给了人：
 ### 方式二：临时加载本地目录
 
 ```bash
-git clone https://github.com/maofu/ctx-compact.git
+git clone https://github.com/Tmaof/claude-ctx-compact.git
 claude --plugin-dir /path/to/ctx-compact
 ```
 
@@ -172,7 +172,7 @@ claude --plugin-dir /path/to/ctx-compact
 ## 开发
 
 ```bash
-git clone https://github.com/maofu/ctx-compact.git
+git clone https://github.com/Tmaof/claude-ctx-compact.git
 cd ctx-compact
 
 # 官方校验：清单 + 钩子模块 + 类型

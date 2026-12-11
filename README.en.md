@@ -44,7 +44,7 @@ The result: as context fills up, the model doesn't know, and can't tell you "I s
 Inside a Claude Code session:
 
 ```text
-/plugin install ctx-compact --marketplace maofu/ctx-compact
+/plugin install ctx-compact --marketplace Tmaof/claude-ctx-compact
 ```
 
 Pick a scope when prompted (`user` makes it available in every project). No restart needed.
@@ -52,7 +52,7 @@ Pick a scope when prompted (`user` makes it available in every project). No rest
 ### Option 2: Load a local folder for one session
 
 ```bash
-git clone https://github.com/maofu/ctx-compact.git
+git clone https://github.com/Tmaof/claude-ctx-compact.git
 claude --plugin-dir /path/to/ctx-compact
 ```
 
@@ -172,7 +172,7 @@ Check in order:
 ## Development
 
 ```bash
-git clone https://github.com/maofu/ctx-compact.git
+git clone https://github.com/Tmaof/claude-ctx-compact.git
 cd ctx-compact
 
 # Official validation: manifest + hooks module + types

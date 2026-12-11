@@ -10,7 +10,7 @@
 ## 本地开发
 
 ```bash
-git clone https://github.com/maofu/ctx-compact.git
+git clone https://github.com/Tmaof/claude-ctx-compact.git
 cd ctx-compact
 
 # 加载本目录并开 debug 日志

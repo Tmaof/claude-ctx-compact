@@ -22,5 +22,5 @@
 - headless（`claude -p` / SDK）会话不支持 `$.session.compact`，压缩请求会被拒绝。
 - `$.session.compact` 尚未出现在公开的 mods 文档页，升级 Claude Code 后可能需要适配。
 
-[Unreleased]: https://github.com/maofu/ctx-compact/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/maofu/ctx-compact/releases/tag/v0.1.0
+[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Tmaof/claude-ctx-compact/releases/tag/v0.1.0
