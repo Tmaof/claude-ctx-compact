@@ -1,0 +1,12 @@
+# macOS
+.DS_Store
+
+# 依赖
+node_modules/
+
+# 引擎在加载插件后生成，不应入库
+.claude-plugin/types/
+
+# 日志与临时文件
+*.log
+*.tmp

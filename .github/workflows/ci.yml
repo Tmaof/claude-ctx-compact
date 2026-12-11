@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Validate plugin
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Claude Code
+        run: npm install -g @anthropic-ai/claude-code
+
+      - name: Show version
+        run: claude --version
+
+      - name: Validate plugin
+        run: claude plugin validate .
+
+      # validate 会把官方类型声明生成到 .claude-plugin/types/，
+      # 所以类型检查必须排在它后面。
+      - name: Type check
+        run: npx -y -p typescript@5.6 tsc -p . --noEmit

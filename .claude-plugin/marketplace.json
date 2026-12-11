@@ -1,0 +1,14 @@
+{
+  "name": "ctx-compact",
+  "description": "让 Claude Code 自己看到上下文占用，并自己决定何时压缩。",
+  "owner": {
+    "name": "maofu"
+  },
+  "plugins": [
+    {
+      "name": "ctx-compact",
+      "source": "./",
+      "description": "让 Claude Code 自己看到上下文占用，并自己决定何时压缩。"
+    }
+  ]
+}
