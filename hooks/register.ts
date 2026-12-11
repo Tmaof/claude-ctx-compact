@@ -32,7 +32,32 @@ type PendingCompact = { instructions?: string; resume?: boolean }
 // 自动续跑的防护：连续自动续跑超过这个次数就停下并提示用户。
 // 正常情况下压缩后上下文很小，要跑很久才会再次触发压缩，踩不到上限；
 // 这个上限只用于兜住"模型异常地反复压缩 + 续跑"导致的空转烧 token。
-const MAX_AUTO_RESUME = 3
+//
+// 上限取决于用法（长任务想多跑几轮、只想手动控制想彻底关掉），所以允许
+// 用环境变量覆盖，而不是写死：
+//   CTX_COMPACT_MAX_AUTO_RESUME=10  最多连续续 10 次
+//   CTX_COMPACT_MAX_AUTO_RESUME=0   完全关闭自动续跑
+//   不设置 / 非法值                 用默认值 3
+const DEFAULT_MAX_AUTO_RESUME = 3
+const ENV_MAX_AUTO_RESUME = 'CTX_COMPACT_MAX_AUTO_RESUME'
+
+// mod 由宿主在 Node 进程内加载，环境变量就是宿主的环境（含 settings.json 的 env 块）。
+// 用 globalThis 取而不是直接引用 process：万一将来运行时收紧了全局，这里回退到
+// 默认值即可，不该让整个 hooks 模块在加载期抛 ReferenceError。
+type EnvHost = { process?: { env?: Record<string, string | undefined> } }
+
+// 解析上限。非法值（负数、小数、非数字）不猜意图，回退默认值并返回原文，
+// 由调用方记一条日志——静默采用一个奇怪的上限比报错更难排查。
+const parseMaxAutoResume = (): { value: number; invalidRaw?: string } => {
+  const raw = (globalThis as EnvHost).process?.env?.[ENV_MAX_AUTO_RESUME]?.trim()
+  if (!raw) return { value: DEFAULT_MAX_AUTO_RESUME }
+
+  const n = Number(raw)
+  if (!Number.isInteger(n) || n < 0) {
+    return { value: DEFAULT_MAX_AUTO_RESUME, invalidRaw: raw }
+  }
+  return { value: n }
+}
 
 // 只依赖 $.session.usage 的结构，方便在多个 hook 里复用而不写 any
 type UsageDollar = {
@@ -62,6 +87,9 @@ const readUsage = async (dollar: UsageDollar): Promise<Usage> => {
 }
 
 export const register: Register = on => {
+  // 每次模块加载（含热重载）读一次环境变量，之后本实例内保持一致。
+  const { value: maxAutoResume, invalidRaw } = parseMaxAutoResume()
+
   // 模块级变量只用于“本轮内”传递：模型调用工具置位，turn.complete 消费。
   // 插件热重载会重置它，跨轮也不依赖它，因此不必写进 $.state 契约。
   let pending: PendingCompact | null = null
@@ -70,6 +98,14 @@ export const register: Register = on => {
   let autoResumeCount = 0
 
   on('session.start', async ($, e, next) => {
+    // 环境变量写错时明确告知，否则用户会以为配置生效了。
+    if (invalidRaw !== undefined) {
+      $.ui.log(
+        `${PLUGIN}: 环境变量 ${ENV_MAX_AUTO_RESUME}="${invalidRaw}" 不是非负整数，` +
+          `已回退默认值 ${DEFAULT_MAX_AUTO_RESUME}。`,
+      )
+    }
+
     await $.tool.register({
       name: 'context_usage',
       description:
@@ -208,10 +244,12 @@ export const register: Register = on => {
             : ''
         $.ui.toast(`${PLUGIN}: 已压缩上下文${change}`)
 
-        if (job.resume) {
-          if (autoResumeCount >= MAX_AUTO_RESUME) {
+        // 环境变量配成 0 表示显式关闭自动续跑，连上限提示都不必给。
+        // 这是配置预期行为，不是异常。
+        if (job.resume && maxAutoResume > 0) {
+          if (autoResumeCount >= maxAutoResume) {
             $.ui.toast(
-              `${PLUGIN}: 已连续自动续跑 ${MAX_AUTO_RESUME} 次，停止续跑，等你确认。`,
+              `${PLUGIN}: 已连续自动续跑 ${maxAutoResume} 次，停止续跑，等你确认。`,
             )
             autoResumeCount = 0
           } else {

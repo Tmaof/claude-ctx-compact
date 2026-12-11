@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+
+- `MAX_AUTO_RESUME` 可用环境变量 `CTX_COMPACT_MAX_AUTO_RESUME` 覆盖：正整数为连续续跑上限，`0` 表示完全关闭自动续跑，未设置或非法值回退默认的 3 次。
+- 环境变量值非法（负数、小数、非数字）时回退默认值并写日志，不静默采用异常上限。
+
 ## [0.2.0] - 2026-12-11
 
 ### Added
@@ -42,6 +49,7 @@
 - headless 会话收不到每轮 `[ctx]` 注入（`prompt.submit` 的 context 块不进用户消息），但 `context_usage` 工具可用。
 - `$.session.compact` 尚未出现在公开的 mods 文档页，升级 Claude Code 后可能需要适配。
 
-[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Tmaof/claude-ctx-compact/releases/tag/v0.1.0

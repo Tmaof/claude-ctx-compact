@@ -8,7 +8,7 @@
 
 English · [简体中文](README.md)
 
-[![version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -165,6 +165,32 @@ The `resume` parameter of `compact_context` controls it, and it is **on by defau
 - After **3 consecutive** auto-resumes with no message from you, it stops and toasts instead of looping, so a model stuck in "compact → resume → compact" can't burn tokens indefinitely.
 - Any message from you resets that counter.
 - The submit is fire-and-forget: `turn.complete` does not await it, so there is no "hook waits for idle while idle waits for the hook" deadlock.
+
+#### Tuning the resume limit
+
+The limit can be overridden with an environment variable — no code changes:
+
+| Value | Behaviour |
+|---|---|
+| unset / invalid | defaults to **3** |
+| positive integer `N` | at most `N` consecutive auto-resumes |
+| `0` | **disables** auto-resume entirely (compaction still runs, no new turn is started) |
+
+```bash
+# For one shell: set it before starting Claude Code
+export CTX_COMPACT_MAX_AUTO_RESUME=5
+```
+
+```json
+// Persist for every session: add to the env block of ~/.claude/settings.json
+{
+  "env": {
+    "CTX_COMPACT_MAX_AUTO_RESUME": "5"
+  }
+}
+```
+
+A negative number, a fraction or a non-number does not take effect: it falls back to 3 and writes a line to the log (`ctx-compact: environment variable … is not a non-negative integer, fell back to 3.`).
 
 ## What the model can see
 

@@ -8,7 +8,7 @@
 
 [English](README.en.md) · 简体中文
 
-[![version](https://img.shields.io/badge/version-0.2.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -165,6 +165,32 @@ ctx-compact: 已提交自动续跑
 - 连续自动续跑 **3 次**（期间你没有亲自发言）后自动停下并 toast 提示，避免模型反复「压缩 → 续跑」空转烧 token。
 - 你亲自说一句话，这个计数就归零。
 - 提交是 `fire-and-forget`：`turn.complete` 不等它，所以不会出现「钩子等空闲、空闲等钩子」的互相等待。
+
+#### 调整续跑上限
+
+上限可以用环境变量覆盖，不用改代码：
+
+| 值 | 行为 |
+|---|---|
+| 不设置 / 非法值 | 默认 **3** 次 |
+| 正整数 `N` | 最多连续自动续跑 `N` 次 |
+| `0` | **完全关闭**自动续跑（压缩照常，只是不再自动开新一轮） |
+
+```bash
+# 临时生效：启动 Claude Code 前在该 shell 里设置
+export CTX_COMPACT_MAX_AUTO_RESUME=5
+```
+
+```json
+// 长期生效：写进 ~/.claude/settings.json 的 env 块，所有会话继承
+{
+  "env": {
+    "CTX_COMPACT_MAX_AUTO_RESUME": "5"
+  }
+}
+```
+
+写成负数、小数或非数字时不会生效：回退默认值 3，并在日志里记一条说明（`ctx-compact: 环境变量 … 不是非负整数，已回退默认值 3。`）。
 
 ## 模型能看到什么
 
