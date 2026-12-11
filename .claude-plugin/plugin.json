@@ -1,6 +1,6 @@
 {
   "name": "ctx-compact",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "让模型看到上下文占用，并在它自己判断需要时请求压缩（由宿主在轮次结束时执行与 /compact 同款的压缩）。",
   "author": {
     "name": "maofu"

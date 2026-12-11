@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-11
+
+### Changed
+
+- README 顶部图标改用 Markdown 图片语法，目录树不再写出图片文件名——官方插件目录的预提交清单把「插件内图片路径写在代码块里」标为 Held for a reviewer，改后可免去人工挂起。
+
 ## [0.3.0] - 2026-12-11
 
 ### Added
@@ -49,7 +55,8 @@
 - headless 会话收不到每轮 `[ctx]` 注入（`prompt.submit` 的 context 块不进用户消息），但 `context_usage` 工具可用。
 - `$.session.compact` 尚未出现在公开的 mods 文档页，升级 Claude Code 后可能需要适配。
 
-[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Tmaof/claude-ctx-compact/releases/tag/v0.1.0

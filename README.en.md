@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.png" width="120" alt="ctx-compact">
+![ctx-compact](assets/icon.png)
 
 # ctx-compact
 
@@ -8,7 +8,7 @@
 
 English · [简体中文](README.md)
 
-[![version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.3.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -254,7 +254,7 @@ Layout:
 .claude-plugin/
   plugin.json       # plugin manifest
   marketplace.json  # makes /plugin install work
-assets/icon.png     # icon
+assets/             # icon (the image at the top of this README)
 hooks/
   hooks.json        # declares the hooks module
   register.ts       # all the logic

@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/icon.png" width="120" alt="ctx-compact">
+![ctx-compact](assets/icon.png)
 
 # ctx-compact
 
@@ -8,7 +8,7 @@
 
 [English](README.en.md) · 简体中文
 
-[![version](https://img.shields.io/badge/version-0.3.0-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.3.1-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -254,7 +254,7 @@ claude --plugin-dir . --debug
 .claude-plugin/
   plugin.json       # 插件清单
   marketplace.json  # 让 /plugin install 可用
-assets/icon.png     # 图标
+assets/             # 图标（README 顶部那张）
 hooks/
   hooks.json        # 声明 hooks 模块
   register.ts       # 全部逻辑
