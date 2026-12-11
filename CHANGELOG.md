@@ -20,6 +20,7 @@
 ### Known Issues
 
 - headless（`claude -p` / SDK）会话不支持 `$.session.compact`，压缩请求会被拒绝。
+- headless 会话收不到每轮 `[ctx]` 注入（`prompt.submit` 的 context 块不进用户消息），但 `context_usage` 工具可用。
 - `$.session.compact` 尚未出现在公开的 mods 文档页，升级 Claude Code 后可能需要适配。
 
 [Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...HEAD

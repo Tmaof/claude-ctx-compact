@@ -155,6 +155,7 @@ Check in order:
 
 - **No compaction in headless sessions**: `claude -p` (and SDK hosts) reject `$.session.compact` with
   `not available in a headless (-p / SDK) session yet`. This plugin targets interactive terminal sessions; in `-p` the usage tools still work, but a compaction request fails and toasts the reason.
+- **No per-turn injection in headless sessions**: in `claude -p` / SDK, the `prompt.submit` context block never reaches the user message (the transcript holds the bare prompt). Verified: the `context_usage` tool works and returns `context 31.5k / 1000.0k (3%)`, but the model never sees the `[ctx]` line.
 - `$.session.compact` currently appears only in the official mods type declarations, not the public mods docs. **The interface may change across Claude Code upgrades** — re-run `claude plugin validate` and one real compaction after upgrading.
 - Compaction necessarily loses detail: if `instructions` are vague, the summary may drop key decisions. Write important conclusions to disk first.
 - The injected line accumulates in history (~40 tokens/turn). Negligible in long sessions, but not free.

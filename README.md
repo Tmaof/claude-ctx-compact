@@ -155,6 +155,7 @@ claude --plugin-dir /path/to/ctx-compact
 
 - **headless 会话不支持压缩**：`claude -p`（以及 SDK 宿主）里调用 `$.session.compact` 会被拒绝，报
   `not available in a headless (-p / SDK) session yet`。本插件按交互式终端会话设计；在 `-p` 里工具仍可查询用量，但压缩请求会失败并 toast 原因。
+- **headless 会话收不到每轮注入**：`claude -p` / SDK 里，`prompt.submit` 的 context 块不会进入用户消息（transcript 里就是裸的提示词）。实测 `context_usage` 工具可用、返回 `上下文 31.5k / 1000.0k (3%)`，但模型看不到每轮那行 `[ctx]`。
 - `$.session.compact` 目前只出现在官方 mods 类型声明里，公开的 mods 文档页未列出。**升级 Claude Code 后接口可能变化**，升级后请重跑 `claude plugin validate` 与一次真实压缩。
 - 压缩必然丢细节：`instructions` 写得不具体时，摘要可能丢掉关键决策。重要结论建议先落盘再压缩。
 - 每轮注入的那行会作为历史累积（约 40 tokens/轮），长会话下可忽略，但并非零成本。
