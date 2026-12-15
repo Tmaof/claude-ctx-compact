@@ -25,7 +25,7 @@ const TOOL_COMPACT = `mcp__${PLUGIN}__compact_context`
 
 // 低于这个百分比时拒绝压缩请求。只拦“为了保险而清空有用历史”的低收益压缩，
 // 不代替模型判断；模型确有必要可以带 force: true 越过。
-const REFUSE_BELOW_PERCENT = 50
+const REFUSE_BELOW_PERCENT = 30
 
 type PendingCompact = { instructions?: string; resume?: boolean }
 
@@ -35,10 +35,10 @@ type PendingCompact = { instructions?: string; resume?: boolean }
 //
 // 上限取决于用法（长任务想多跑几轮、只想手动控制想彻底关掉），所以允许
 // 用环境变量覆盖，而不是写死：
-//   CTX_COMPACT_MAX_AUTO_RESUME=10  最多连续续 10 次
+//   CTX_COMPACT_MAX_AUTO_RESUME=20  最多连续续 20 次
 //   CTX_COMPACT_MAX_AUTO_RESUME=0   完全关闭自动续跑
-//   不设置 / 非法值                 用默认值 3
-const DEFAULT_MAX_AUTO_RESUME = 3
+//   不设置 / 非法值                 用默认值 10
+const DEFAULT_MAX_AUTO_RESUME = 10
 const ENV_MAX_AUTO_RESUME = 'CTX_COMPACT_MAX_AUTO_RESUME'
 
 // mod 由宿主在 Node 进程内加载，环境变量就是宿主的环境（含 settings.json 的 env 块）。

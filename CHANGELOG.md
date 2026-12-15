@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-15
+
+### Changed
+
+- 压缩拒绝门槛从 **50%** 下调到 **30%**：占用 ≥30% 即可请求压缩，`force: true` 仍可越过门槛。
+- 自动续跑上限默认值从 **3 次** 提高到 **10 次**；仍可用 `CTX_COMPACT_MAX_AUTO_RESUME` 覆盖（`0` 关闭）。
+- 同步更新中英文 README 与全局 `CLAUDE.md` 的阈值说明。
+
 ## [0.3.1] - 2026-12-11
 
 ### Changed
@@ -55,7 +63,8 @@
 - headless 会话收不到每轮 `[ctx]` 注入（`prompt.submit` 的 context 块不进用户消息），但 `context_usage` 工具可用。
 - `$.session.compact` 尚未出现在公开的 mods 文档页，升级 Claude Code 后可能需要适配。
 
-[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.1...v0.4.0
 [0.3.1]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.3.0...v0.3.1
 [0.3.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Tmaof/claude-ctx-compact/compare/v0.1.0...v0.2.0

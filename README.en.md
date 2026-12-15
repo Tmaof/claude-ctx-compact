@@ -8,7 +8,7 @@
 
 English · [简体中文](README.md)
 
-[![version](https://img.shields.io/badge/version-0.3.1-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.4.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -121,8 +121,8 @@ So the tool only expresses intent (plus what must be preserved); execution is de
 
 ### Threshold
 
-- Below **50%**, the request is refused (with a reason, not an error) to avoid compacting away useful history "just in case". The model can pass `force: true` when it really needs to.
-- Above **50%**, the model decides. The tool description suggests ≥85%, or when a long task reaches a natural break.
+- Below **30%**, the request is refused (with a reason, not an error) to avoid compacting away useful history "just in case". The model can pass `force: true` when it really needs to.
+- Above **30%**, the model decides. The tool description suggests ≥85%, or when a long task reaches a natural break.
 
 ## Usage
 
@@ -162,7 +162,7 @@ The `resume` parameter of `compact_context` controls it, and it is **on by defau
 
 **Guards**:
 
-- After **3 consecutive** auto-resumes with no message from you, it stops and toasts instead of looping, so a model stuck in "compact → resume → compact" can't burn tokens indefinitely.
+- After **10 consecutive** auto-resumes with no message from you, it stops and toasts instead of looping, so a model stuck in "compact → resume → compact" can't burn tokens indefinitely.
 - Any message from you resets that counter.
 - The submit is fire-and-forget: `turn.complete` does not await it, so there is no "hook waits for idle while idle waits for the hook" deadlock.
 
@@ -172,7 +172,7 @@ The limit can be overridden with an environment variable — no code changes:
 
 | Value | Behaviour |
 |---|---|
-| unset / invalid | defaults to **3** |
+| unset / invalid | defaults to **10** |
 | positive integer `N` | at most `N` consecutive auto-resumes |
 | `0` | **disables** auto-resume entirely (compaction still runs, no new turn is started) |
 

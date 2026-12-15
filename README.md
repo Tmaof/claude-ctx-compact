@@ -8,7 +8,7 @@
 
 [English](README.en.md) · 简体中文
 
-[![version](https://img.shields.io/badge/version-0.3.1-blue)](CHANGELOG.md)
+[![version](https://img.shields.io/badge/version-0.4.0-blue)](CHANGELOG.md)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-%E2%89%A52.1.337-8A2BE2)](https://claude.com/claude-code)
 
@@ -121,8 +121,8 @@ claude --plugin-dir /path/to/ctx-compact
 
 ### 阈值
 
-- 占用 **低于 50%** 时拒绝压缩请求（返回原因，不报错），避免为了保险把有用历史压掉。模型确有必要可传 `force: true`。
-- **高于 50%** 由模型自己判断。工具描述里建议 ≥85%，或长任务告一段落时压缩。
+- 占用 **低于 30%** 时拒绝压缩请求（返回原因，不报错），避免为了保险把有用历史压掉。模型确有必要可传 `force: true`。
+- **高于 30%** 由模型自己判断。工具描述里建议 ≥85%，或长任务告一段落时压缩。
 
 ## 使用
 
@@ -162,7 +162,7 @@ ctx-compact: 已提交自动续跑
 
 **防护**：
 
-- 连续自动续跑 **3 次**（期间你没有亲自发言）后自动停下并 toast 提示，避免模型反复「压缩 → 续跑」空转烧 token。
+- 连续自动续跑 **10 次**（期间你没有亲自发言）后自动停下并 toast 提示，避免模型反复「压缩 → 续跑」空转烧 token。
 - 你亲自说一句话，这个计数就归零。
 - 提交是 `fire-and-forget`：`turn.complete` 不等它，所以不会出现「钩子等空闲、空闲等钩子」的互相等待。
 
@@ -172,7 +172,7 @@ ctx-compact: 已提交自动续跑
 
 | 值 | 行为 |
 |---|---|
-| 不设置 / 非法值 | 默认 **3** 次 |
+| 不设置 / 非法值 | 默认 **10** 次 |
 | 正整数 `N` | 最多连续自动续跑 `N` 次 |
 | `0` | **完全关闭**自动续跑（压缩照常，只是不再自动开新一轮） |
 
